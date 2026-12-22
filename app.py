@@ -91,13 +91,14 @@ if missing:
     st.error(f"Missing column(s) in {CHECKLIST_FILE.name}: {', '.join(missing)}")
     st.stop()
 
-# ---------------- Sidebar filters ----------------
-with st.sidebar:
-    st.header("🔎 Filters")
-    models = sorted(df["Model"].dropna().unique(), key=str)
-    selected_model = st.selectbox("Model", ["All", *models])
+# ---------------- Header and filters ----------------
+st.subheader("✅ Checklist (RSL-60)")
 
-    status = df["Result"].map(status_of)
+models = sorted(df["Model"].dropna().unique(), key=str)
+selected_model = st.selectbox("Select Model", ["All", *models])
+
+status = df["Result"].map(status_of)
+with st.expander("🔎 More filters"):
     selected_status = st.multiselect(
         "Result status", sorted(status.unique()), placeholder="All statuses"
     )
@@ -116,21 +117,27 @@ if selected_status:
     mask &= status.isin(selected_status)
 filtered = df[mask]
 
-# ---------------- Header and summary ----------------
-st.title("✅ Checklist (RSL-60)")
-st.caption(f"Model: {selected_model}  •  Showing {len(filtered)} of {len(df)} records")
-
+# ---------------- Compact summary (one row, also on mobile) ----------------
 counts = summary.value_counts()
 ok, not_ok = int(counts.get("OK", 0)), int(counts.get("Not OK", 0))
 checked = ok + not_ok
 
-cards = st.columns(5)
-cards[0].metric("Total points", len(summary), border=True)
-cards[1].metric("OK", ok, border=True)
-cards[2].metric("Not OK", not_ok, border=True)
-cards[3].metric("NA", int(counts.get("NA", 0)), border=True)
-cards[4].metric("Pass rate", f"{ok / checked:.0%}" if checked else "–", border=True,
-                help="OK ÷ (OK + Not OK)")
+kpis = [
+    ("Total", len(summary), "#3b82f6"),
+    ("OK", ok, "#10b981"),
+    ("Not OK", not_ok, "#ef4444"),
+    ("NA", int(counts.get("NA", 0)), "#9ca3af"),
+    ("Pass", f"{ok / checked:.0%}" if checked else "–", "#8b5cf6"),
+]
+boxes = "".join(
+    f'<div style="flex:1;min-width:0;text-align:center;padding:4px 2px;'
+    f'border-top:3px solid {colour};border-radius:6px;background:rgba(128,128,128,.1)">'
+    f'<div style="font-size:1.05rem;font-weight:700">{value}</div>'
+    f'<div style="font-size:.7rem;opacity:.75;white-space:nowrap">{label}</div></div>'
+    for label, value, colour in kpis
+)
+st.markdown(f'<div style="display:flex;gap:4px">{boxes}</div>', unsafe_allow_html=True)
+st.caption(f"Showing {len(filtered)} of {len(df)} records")
 
 # ---------------- Tabs ----------------
 # Same three columns as before: 1st column, Result, 3rd column (no duplicates)
@@ -148,7 +155,7 @@ with tabs[0]:
     show_table(filtered[main_cols], "checklist.csv", highlight="Result")
 
 with tabs[1]:
-    st.caption("Full NA list (sidebar filters do not apply here)")
+    st.caption("Full NA list (filters do not apply here)")
     show_table(na_df, "na_list.csv")
 
 if tower_cols:
