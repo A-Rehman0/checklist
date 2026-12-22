@@ -113,9 +113,9 @@ checked = ok + not_ok
 kpis = [
     ("Total", len(summary), "#3b82f6"),
     ("OK", ok, "#10b981"),
-    ("Not OK", not_ok, "#ef4444"),
+    # ("Not OK", not_ok, "#ef4444"),
     ("NA", int(counts.get("NA", 0)), "#9ca3af"),
-    ("Pass", f"{ok / checked:.0%}" if checked else "–", "#8b5cf6"),
+    # ("Pass", f"{ok / checked:.0%}" if checked else "–", "#8b5cf6"),
 ]
 boxes = "".join(
     f'<div style="flex:1;min-width:0;text-align:center;padding:4px 2px;'
