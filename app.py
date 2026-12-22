@@ -92,10 +92,10 @@ if missing:
     st.stop()
 
 # ---------------- Header and model filter ----------------
-# st.write("✅ Checklist (RSL-60)")
+st.write("✅ Checklist (RSL-60)")
 
 models = sorted(df["Model"].dropna().unique(), key=str)
-selected_model = st.selectbox("Select Model _____________ ✅ Checklist (RSL-60)", ["All", *models])
+selected_model = st.selectbox("Select Model", ["All", *models])
 
 status = df["Result"].map(status_of)
 # Model filter
