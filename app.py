@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 
 st.set_page_config(layout="wide")
-st.header("Checklist")
+st.header("Checklist (RSL-60)")
 
 # Read Excel file
 df = pd.read_excel("57629434.xlsx")
@@ -41,5 +41,6 @@ tower_col = [
     col for col in df.columns
     if "Tower bottom equipment" in col
 ]
+st.title("NA LIST")
 st.dataframe(cf,hide_index=True)
 
