@@ -59,7 +59,7 @@ def colour_result(value) -> str:
 
 def show_table(data: pd.DataFrame, file_name: str, highlight: str | None = None):
     if data.empty:
-        st.info("No records match the selected filters.")
+        st.info("No records for this model.")
         return
 
     # Mixed number/text columns can break the table display, so show them as text
@@ -91,31 +91,19 @@ if missing:
     st.error(f"Missing column(s) in {CHECKLIST_FILE.name}: {', '.join(missing)}")
     st.stop()
 
-# ---------------- Header and filters ----------------
+# ---------------- Header and model filter ----------------
 st.subheader("✅ Checklist (RSL-60)")
 
 models = sorted(df["Model"].dropna().unique(), key=str)
 selected_model = st.selectbox("Select Model", ["All", *models])
 
 status = df["Result"].map(status_of)
-with st.expander("🔎 More filters"):
-    selected_status = st.multiselect(
-        "Result status", sorted(status.unique()), placeholder="All statuses"
-    )
-    search = st.text_input("Search", placeholder="Type any keyword...").strip()
-
-# Model and search filters
+# Model filter
 mask = pd.Series(True, index=df.index)
 if selected_model != "All":
     mask &= df["Model"] == selected_model
-if search:
-    text = df.fillna("").astype(str)
-    mask &= text.apply(lambda c: c.str.contains(search, case=False, regex=False)).any(axis=1)
-
-summary = status[mask]  # cards show all statuses for this model and search
-if selected_status:
-    mask &= status.isin(selected_status)
 filtered = df[mask]
+summary = status[mask]
 
 # ---------------- Compact summary (one row, also on mobile) ----------------
 counts = summary.value_counts()
@@ -155,7 +143,7 @@ with tabs[0]:
     show_table(filtered[main_cols], "checklist.csv", highlight="Result")
 
 with tabs[1]:
-    st.caption("Full NA list (filters do not apply here)")
+    st.caption("Full NA list (model selection does not apply here)")
     show_table(na_df, "na_list.csv")
 
 if tower_cols:
