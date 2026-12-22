@@ -7,6 +7,7 @@ st.header("Checklist")
 
 # Read Excel file
 df = pd.read_excel("57629434.xlsx")
+cf=pd.read_excel("NA List.xlsx")
 
 # Clean column names
 df.columns = df.columns.astype(str).str.strip()
@@ -40,4 +41,5 @@ tower_col = [
     col for col in df.columns
     if "Tower bottom equipment" in col
 ]
+st.dataframe(cf)
 
