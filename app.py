@@ -41,7 +41,6 @@ tower_col = [
     col for col in df.columns
     if "Tower bottom equipment" in col
 ]
-st.text("NA LIST")
-st.text("-------")
+st.text("NA LIST\n")
 st.dataframe(cf,hide_index=True)
 
