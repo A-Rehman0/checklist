@@ -41,5 +41,5 @@ tower_col = [
     col for col in df.columns
     if "Tower bottom equipment" in col
 ]
-st.dataframe(cf)
+st.dataframe(cf,hide_index=True)
 
