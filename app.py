@@ -95,7 +95,7 @@ if missing:
 # st.write("✅ Checklist (RSL-60)")
 
 models = sorted(df["Model"].dropna().unique(), key=str)
-selected_model = st.selectbox("Select Model ✅ Checklist (RSL-60)", ["All", *models])
+selected_model = st.selectbox("Select Model \t ✅ Checklist (RSL-60)", ["All", *models])
 
 status = df["Result"].map(status_of)
 # Model filter
